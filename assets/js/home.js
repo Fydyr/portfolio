@@ -1,19 +1,7 @@
 /**
- * Comportement de la page d'accueil : les trois modales (technologies, passions,
- * BUT Informatique) et l'animation d'apparition au défilement.
- *
- * Les données viennent de balises <script type="application/json"> générées par
- * PHP dans views/home.php. Ce fichier ne contient donc que du comportement : il
- * est statique, donc mis en cache par le navigateur, et lisible sans PHP.
- *
- * Chargé avec `defer` : il s'exécute après l'analyse du document, les éléments
- * sont déjà présents, aucun besoin d'attendre DOMContentLoaded.
+ * Comportement de la page d'accueil : gestion des trois modales
+ * (technologies, passions, BUT Informatique).
  */
-
-// Tout est encapsulé dans une IIFE. Les scripts classiques partagent la portée
-// globale : sans ça, `const observerOptions` entrerait en collision avec celui
-// de includes/footer.php:246 et le second script chargé lèverait une
-// SyntaxError, cassant l'intégralité de ce fichier.
 (function () {
 
     function readJson(id) {
@@ -40,244 +28,126 @@
         return null;
     }
 
-    // `passionData` est au SINGULIER : c'est le nom qu'utilise le code ci-dessous.
+    function bindModal(modalEl) {
+        if (!modalEl) return null;
+        if (modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
+
+        const close = () => {
+            modalEl.classList.remove('active');
+            setTimeout(() => { modalEl.style.display = 'none'; }, 200);
+            document.body.style.overflow = '';
+        };
+
+        const open = () => {
+            modalEl.style.display = 'flex';
+            requestAnimationFrame(() => modalEl.classList.add('active'));
+            document.body.style.overflow = 'hidden';
+        };
+
+        modalEl.querySelectorAll('.tech-modal-close, .btn-modal-close, .tech-modal-overlay').forEach(el => {
+            el.addEventListener('click', close);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modalEl.classList.contains('active')) {
+                close();
+            }
+        });
+
+        return { open, close };
+    }
+
     const techData    = readJson('tech-data');
     const passionData = readJson('passions-data');
 
-    // Gestion de la modale
-    const modal = document.getElementById('techModal');
+    // Modale technologies
+    const techModalEl = document.getElementById('techModal');
+    const techModal   = bindModal(techModalEl);
+    if (techModal) {
+        const docBtn = techModalEl.querySelector('.btn-modal-docs');
+        document.querySelectorAll('.tech-badge').forEach(badge => {
+            badge.addEventListener('click', function () {
+                const tech = techData[this.getAttribute('data-tech')];
+                if (!tech) return;
 
-    // IMPORTANT: Déplacer la modale directement dans le body pour éviter les problèmes de z-index
-    if (modal && modal.parentElement !== document.body) {
-        document.body.appendChild(modal);
-    }
+                techModalEl.querySelector('.tech-modal-title').textContent = tech.name;
+                techModalEl.querySelector('.tech-modal-description').textContent = tech.description;
+                techModalEl.querySelector('.tech-type').textContent = tech.type;
+                techModalEl.querySelector('.tech-level').textContent = tech.level;
 
-    const closeBtn = modal.querySelector('.tech-modal-close');
-    const closeBtnBottom = modal.querySelector('.btn-modal-close');
-    const techBadges = document.querySelectorAll('.tech-badge');
-    const docBtn = modal.querySelector('.btn-modal-docs');
+                const iconEl = techModalEl.querySelector('.tech-icon-display');
+                iconEl.className = 'tech-icon-display ' + tech.icon;
 
-    function closeModal() {
-        modal.classList.remove('active');
-        setTimeout(() => modal.style.display = 'none', 300);
-    }
-
-    techBadges.forEach(badge => {
-        badge.addEventListener('click', function() {
-            const techKey = this.getAttribute('data-tech');
-            const tech = techData[techKey];
-
-            if (tech) {
-                // Titre et description
-                document.querySelector('.tech-modal-title').textContent = tech.name;
-                document.querySelector('.tech-modal-description').textContent = tech.description;
-                document.querySelector('.tech-type').textContent = tech.type;
-                document.querySelector('.tech-level').textContent = tech.level;
-
-                // Icône
-                const iconElement = document.querySelector('.tech-icon-display');
-                iconElement.className = 'tech-icon-display ' + tech.icon;
-
-                // Features
-                const featuresList = document.querySelector('.tech-features-list');
+                const featuresList = techModalEl.querySelector('.tech-features-list');
                 featuresList.innerHTML = '';
-                tech.features.forEach(feature => {
+                (tech.features || []).forEach(feature => {
                     const li = document.createElement('li');
                     const icon = document.createElement('i');
-                    icon.className = 'fas fa-check-circle';
+                    icon.className = 'bi bi-check2';
+                    icon.setAttribute('aria-hidden', 'true');
                     li.appendChild(icon);
-                    li.appendChild(document.createTextNode(` ${feature}`));
+                    li.appendChild(document.createTextNode(feature));
                     featuresList.appendChild(li);
                 });
 
-                // Lien documentation
                 const safeDocUrl = sanitizeDocUrl(tech.docUrl);
-                docBtn.href = safeDocUrl || '#';
+                if (safeDocUrl) {
+                    docBtn.href = safeDocUrl;
+                    docBtn.hidden = false;
+                } else {
+                    docBtn.hidden = true;
+                }
 
-                // Affichage de la modale
-                modal.style.display = 'flex';
-                setTimeout(() => modal.classList.add('active'), 10);
-                document.body.style.overflow = 'hidden';
-            }
+                techModal.open();
+            });
         });
-    });
-
-    // Fermeture via bouton X
-    closeBtn.addEventListener('click', function() {
-        closeModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    // Fermeture via bouton Fermer
-    closeBtnBottom.addEventListener('click', function() {
-        closeModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    // Fermeture en cliquant sur l'overlay
-    const modalOverlay = modal.querySelector('.tech-modal-overlay');
-    modalOverlay.addEventListener('click', function(event) {
-        closeModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    // Fermeture avec la touche Escape
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && modal.classList.contains('active')) {
-            closeModal();
-            document.body.style.overflow = 'auto';
-        }
-    });
-
-    // Gestion de la modale des passions
-    const passionModal = document.getElementById('passionModal');
-    const passionCards = document.querySelectorAll('.passion-card');
-
-    // Déplacer la modale directement dans le body pour éviter les problèmes de z-index
-    if (passionModal && passionModal.parentElement !== document.body) {
-        document.body.appendChild(passionModal);
     }
 
-    const passionCloseBtn = passionModal.querySelector('.passion-modal-close');
-    const passionCloseBtnBottom = passionModal.querySelector('.passion-btn-close');
+    // Modale passions
+    const passionModalEl = document.getElementById('passionModal');
+    const passionModal   = bindModal(passionModalEl);
+    if (passionModal) {
+        document.querySelectorAll('.passion-card').forEach(card => {
+            card.addEventListener('click', function () {
+                const passion = passionData[this.getAttribute('data-passion')];
+                if (!passion) return;
 
-    function closePassionModal() {
-        passionModal.classList.remove('active');
-        setTimeout(() => passionModal.style.display = 'none', 300);
-    }
+                passionModalEl.querySelector('.passion-modal-title').textContent = passion.name;
+                passionModalEl.querySelector('.passion-modal-description').textContent = passion.description;
+                passionModalEl.querySelector('.passion-modal-why').textContent = passion.why;
 
-    passionCards.forEach(card => {
-        card.addEventListener('click', function() {
-            const passionKey = this.getAttribute('data-passion');
-            const passion = passionData[passionKey];
+                const iconEl = passionModalEl.querySelector('.passion-icon-display');
+                iconEl.className = 'passion-icon-display ' + passion.icon;
 
-            if (passion) {
-                // Titre et description
-                document.querySelector('.passion-modal-title').textContent = passion.name;
-                document.querySelector('.passion-modal-description').textContent = passion.description;
-                document.querySelector('.passion-modal-why').textContent = passion.why;
-
-                // Icône
-                const iconElement = document.querySelector('.passion-icon-display');
-                iconElement.className = 'passion-icon-display ' + passion.icon;
-
-                // Icône de fond avec gradient rouge
-                const modalIcon = document.querySelector('.passion-modal-icon');
-                modalIcon.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
-
-                // Liste de ce que j'aime
-                const likesList = document.querySelector('.passion-likes-list');
+                const likesList = passionModalEl.querySelector('.passion-likes-list');
                 likesList.innerHTML = '';
-                passion.likes.forEach(like => {
+                (passion.likes || []).forEach(like => {
                     const li = document.createElement('li');
                     const icon = document.createElement('i');
-                    icon.className = 'fas fa-check-circle';
+                    icon.className = 'bi bi-check2';
+                    icon.setAttribute('aria-hidden', 'true');
                     li.appendChild(icon);
-                    li.appendChild(document.createTextNode(` ${like}`));
+                    li.appendChild(document.createTextNode(like));
                     likesList.appendChild(li);
                 });
 
-                // Affichage de la modale
-                passionModal.style.display = 'flex';
-                setTimeout(() => passionModal.classList.add('active'), 10);
-                document.body.style.overflow = 'hidden';
+                passionModal.open();
+            });
+        });
+    }
+
+    // Modale BUT Informatique
+    const butModal = bindModal(document.getElementById('butModal'));
+    const butCard  = document.getElementById('but-info-card');
+    if (butModal && butCard) {
+        butCard.addEventListener('click', butModal.open);
+        butCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                butModal.open();
             }
         });
-    });
-
-    // Fermeture via bouton X
-    passionCloseBtn.addEventListener('click', function() {
-        closePassionModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    // Fermeture via bouton Fermer
-    passionCloseBtnBottom.addEventListener('click', function() {
-        closePassionModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    // Fermeture en cliquant sur l'overlay
-    const passionModalOverlay = passionModal.querySelector('.tech-modal-overlay');
-    passionModalOverlay.addEventListener('click', function(event) {
-        closePassionModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    // Fermeture avec la touche Escape (s'applique aussi aux passions)
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && passionModal.classList.contains('active')) {
-            closePassionModal();
-            document.body.style.overflow = 'auto';
-        }
-    });
-
-
-    // Gestion de la modale BUT Informatique
-    const butModal = document.getElementById('butModal');
-    if (butModal && butModal.parentElement !== document.body) {
-        document.body.appendChild(butModal);
     }
-
-    const butCardEl = document.getElementById('but-info-card');
-    const butCloseBtn = butModal.querySelector('.but-modal-close');
-    const butCloseBtnBottom = butModal.querySelector('.but-btn-close');
-
-    function closeButModal() {
-        butModal.classList.remove('active');
-        setTimeout(() => butModal.style.display = 'none', 300);
-    }
-
-    if (butCardEl) {
-        butCardEl.addEventListener('click', function() {
-            butModal.style.display = 'flex';
-            setTimeout(() => butModal.classList.add('active'), 10);
-            document.body.style.overflow = 'hidden';
-        });
-    }
-
-    butCloseBtn.addEventListener('click', function() {
-        closeButModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    butCloseBtnBottom.addEventListener('click', function() {
-        closeButModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    const butModalOverlay = butModal.querySelector('.tech-modal-overlay');
-    butModalOverlay.addEventListener('click', function() {
-        closeButModal();
-        document.body.style.overflow = 'auto';
-    });
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && butModal.classList.contains('active')) {
-            closeButModal();
-            document.body.style.overflow = 'auto';
-        }
-    });
-
-    // Smooth scroll animations
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    }, observerOptions);
-
-    document.querySelectorAll('.skill-card, .stat-card, .timeline-item-modern').forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(el);
-    });
 })();

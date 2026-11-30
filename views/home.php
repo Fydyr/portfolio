@@ -5,33 +5,26 @@ $birthDate = new DateTime('2005-03-15');
 $today = new DateTime();
 $age = $today->diff($birthDate)->y;
 
-// Variables passées par HomeController : $categories, $skillsByCategory, $passions, $languageCount, $projectCount
 $categories       = $categories       ?? [];
 $skillsByCategory = $skillsByCategory ?? [];
 $passions         = $passions         ?? [];
 $languageCount    = $languageCount    ?? 0;
+$recentProjects   = $recentProjects   ?? [];
 
-// Aplatit toutes les skills (utile pour le bloc JS techData)
 $allSkills = [];
 foreach ($skillsByCategory as $list) {
-    foreach ($list as $s) $allSkills[] = $s;
+    foreach ($list as $s) {
+        $allSkills[] = $s;
+    }
 }
-// Pas de <!DOCTYPE>, <html>, <head> ni <body> ici : includes/header.php les
-// produit déjà, et cette vue est injectée à l'intérieur. En émettre une seconde
-// série donnait deux documents imbriqués, et rechargeait Bootstrap, Font Awesome
-// et Google Fonts une fois de trop.
 ?>
 <?php
-// Les appels sont volontairement collés à la marge : chaque fragment porte déjà
-// sa propre indentation, et l'indenter ici la doublerait dans le HTML servi.
-partial('home/_hero', compact('age', 'languageCount', 'projectCount'));
+partial('home/_hero', compact('age', 'languageCount', 'projectCount', 'recentProjects', 'categories', 'skillsByCategory'));
 echo "\n";
 partial('home/_stack', compact('categories', 'skillsByCategory'));
 echo "\n";
 partial('home/_passions', compact('passions'));
 echo "\n";
-// Les projets passent avant le parcours scolaire : c'est ce qu'un visiteur de
-// portfolio vient voir en premier.
 partial('home/_projets', compact('recentProjects'));
 echo "\n";
 partial('home/_formation');
@@ -39,15 +32,8 @@ echo "\n";
 partial('home/_cta');
 echo "\n";
 partial('home/_modales');
-// PHP absorbe le saut de ligne qui suit immédiatement une balise fermante.
-// Sans ce echo, la ligne vide séparant les modales du script disparaîtrait.
-// (Ne jamais écrire la balise fermante dans un commentaire // : elle ferme
-//  réellement le bloc PHP, même commentée.)
 echo "\n";
 ?>
-    <!-- Bootstrap JS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
-
     <script id="tech-data" type="application/json">
         <?php
             $techJs = [];
@@ -58,12 +44,10 @@ echo "\n";
                     'type'        => $s['type'] ?? '',
                     'level'       => $s['level'] ?? '',
                     'features'    => $s['features_decoded'] ?? [],
-                    'icon'        => $s['icon'] ?: 'fas fa-code',
+                    'icon'        => $s['icon'] ?: 'bi bi-code-slash',
                     'docUrl'      => $s['doc_url'] ?? '#',
                 ];
             }
-            // JSON_HEX_TAG neutralise les < et > : sans lui, une donnée contenant
-            // une balise fermante de script terminerait la balise prématurément.
             echo json_encode($techJs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
         ?>
     </script>
@@ -75,7 +59,7 @@ echo "\n";
                 $passionJs[$p['slug']] = [
                     'name'        => $p['name'],
                     'description' => $p['long_description'] ?? '',
-                    'icon'        => $p['icon'] ?: 'fas fa-heart',
+                    'icon'        => $p['icon'] ?: 'bi bi-bookmark',
                     'likes'       => $p['likes_decoded'] ?? [],
                     'why'         => $p['why'] ?? '',
                 ];

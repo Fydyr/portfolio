@@ -1,126 +1,114 @@
 <?php ob_start(); ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin - Ajouter un projet</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="/assets/css/style.css" rel="stylesheet">
-</head>
-<body>
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="mb-0">Ajouter un projet</h1>
-        <a href="<?= url('admin') ?>" class="btn btn-outline-light">
-            <i class="bi bi-arrow-left"></i> Retour
-        </a>
+
+<section class="page-head">
+    <span class="section-index">Administration · Projets</span>
+    <div class="page-head-row">
+        <h1>Ajouter un projet</h1>
+        <div class="page-head-actions">
+            <a href="<?= url('admin') ?>" class="btn btn-secondary">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Retour
+            </a>
+        </div>
     </div>
+</section>
 
-    <?php if (isset($_SESSION['errors'])): ?>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <ul class="mb-0">
-                <?php foreach ($_SESSION['errors'] as $error): ?>
-                    <li><?= htmlspecialchars($error) ?></li>
-                <?php endforeach; ?>
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        <?php unset($_SESSION['errors']); ?>
-    <?php endif; ?>
+<?php if (isset($_SESSION['errors'])): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <ul class="mb-0 ps-3">
+            <?php foreach ($_SESSION['errors'] as $error): ?>
+                <li><?= htmlspecialchars($error) ?></li>
+            <?php endforeach; ?>
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    <?php unset($_SESSION['errors']); ?>
+<?php endif; ?>
 
-    <?php if (isset($_SESSION['error'])): ?>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <?= htmlspecialchars($_SESSION['error']) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        <?php unset($_SESSION['error']); ?>
-    <?php endif; ?>
+<?php if (isset($_SESSION['error'])): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span><?= htmlspecialchars($_SESSION['error']) ?></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    <?php unset($_SESSION['error']); ?>
+<?php endif; ?>
 
-    <form method="POST" action="<?= url('admin/add-project') ?>" enctype="multipart/form-data" class="card">
-        <?= csrfField() ?>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <label class="form-label">Nom du projet *</label>
-                    <input type="text" name="projectName" class="form-control" required
-                           value="<?= htmlspecialchars($_SESSION['form_data']['projectName'] ?? '') ?>">
+<form method="POST" action="<?= url('admin/add-project') ?>" enctype="multipart/form-data" class="card">
+    <?= csrfField() ?>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label" for="projectName">Nom du projet *</label>
+                <input type="text" id="projectName" name="projectName" class="form-control" required
+                       value="<?= htmlspecialchars($_SESSION['form_data']['projectName'] ?? '') ?>">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="projectStatus" value="visible"
+                           id="projectStatus"
+                           <?= (($_SESSION['form_data']['projectStatus'] ?? 'visible') === 'visible') ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="projectStatus">Visible sur le site</label>
                 </div>
-                <div class="col-md-4 d-flex align-items-end">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="projectStatus" value="visible"
-                               id="projectStatus"
-                               <?= (($_SESSION['form_data']['projectStatus'] ?? 'visible') === 'visible') ? 'checked' : '' ?>>
-                        <label class="form-check-label" for="projectStatus">Visible sur le site</label>
+            </div>
+
+            <div class="col-12">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <label class="form-label mb-0" for="projectDescription">Description *</label>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" name="is_markdown" value="1" id="is_markdown"
+                               <?= !empty($_SESSION['form_data']['is_markdown']) ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="is_markdown" style="font-size: 13px;">Markdown</label>
                     </div>
                 </div>
-
-                <div class="col-12">
-                    <label class="form-label d-flex align-items-center gap-2">
-                        <span>Description *</span>
-                        <span class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" name="is_markdown" value="1" id="is_markdown"
-                                   <?= !empty($_SESSION['form_data']['is_markdown']) ? 'checked' : '' ?>>
-                            <label class="form-check-label small" for="is_markdown">Markdown</label>
-                        </span>
-                    </label>
-                    <textarea name="projectDescription" class="form-control" rows="6"
-                              style="font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;" required><?= htmlspecialchars($_SESSION['form_data']['projectDescription'] ?? '') ?></textarea>
-                    <div class="form-text">Si "Markdown" est coché : **gras**, *italique*, [lien](url), listes, titres `#`, code, paragraphes (ligne vide).</div>
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label">Lien du projet</label>
-                    <input type="url" name="projectLink" class="form-control"
-                           value="<?= htmlspecialchars($_SESSION['form_data']['projectLink'] ?? '') ?>"
-                           placeholder="https://github.com/…">
-                </div>
-                <div class="col-md-6">
-                    <?php partial('_tag_input', [
-                        'field'       => 'projectLanguage',
-                        'label'       => 'Langages / outils',
-                        'value'       => $_SESSION['form_data']['projectLanguage'] ?? '',
-                        'known'       => $knownTools ?? [],
-                        'required'    => true,
-                        'placeholder' => 'PHP, MySQL, Docker…',
-                        'hint'        => 'Sert au filtre sur /projects.',
-                    ]); ?>
-                </div>
-
-                <div class="col-md-6">
-                    <?php partial('_tag_input', [
-                        'field'       => 'categories',
-                        'label'       => 'Catégories',
-                        'value'       => $_SESSION['form_data']['categories'] ?? '',
-                        'known'       => $knownCategories ?? [],
-                        'placeholder' => 'Web, Scolaire…',
-                        'hint'        => 'Type de projet, distinct des langages : ici « Web », '
-                                       . '« Jeu », « Scolaire », pas « PHP ».',
-                    ]); ?>
-                </div>
-
-                <div class="col-12">
-                    <!-- Un <label> sans contrôle associé : le bloc en compte
-                         plusieurs, c'est un titre de section, pas une étiquette. -->
-                    <span class="form-label d-block">Images du projet</span>
-                    <?php partial('_project_images'); ?>
-                </div>
+                <textarea id="projectDescription" name="projectDescription" class="form-control code-textarea" rows="6" required><?= htmlspecialchars($_SESSION['form_data']['projectDescription'] ?? '') ?></textarea>
+                <div class="form-text">Si « Markdown » est coché : **gras**, [lien](url), listes, titres `#`, code, paragraphes.</div>
             </div>
 
-            <div class="mt-4">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-circle"></i> Ajouter le projet
-                </button>
-                <a href="<?= url('admin') ?>" class="btn btn-secondary">Annuler</a>
+            <div class="col-md-6">
+                <label class="form-label" for="projectLink">Lien du projet</label>
+                <input type="url" id="projectLink" name="projectLink" class="form-control"
+                       value="<?= htmlspecialchars($_SESSION['form_data']['projectLink'] ?? '') ?>"
+                       placeholder="https://github.com/...">
+            </div>
+            <div class="col-md-6">
+                <?php partial('_tag_input', [
+                    'field'       => 'projectLanguage',
+                    'label'       => 'Langages et outils',
+                    'value'       => $_SESSION['form_data']['projectLanguage'] ?? '',
+                    'known'       => $knownTools ?? [],
+                    'required'    => true,
+                    'placeholder' => 'PHP, MySQL, Docker',
+                    'hint'        => 'Utilisé pour le filtre sur /projects.',
+                ]); ?>
+            </div>
+
+            <div class="col-md-6">
+                <?php partial('_tag_input', [
+                    'field'       => 'categories',
+                    'label'       => 'Catégories',
+                    'value'       => $_SESSION['form_data']['categories'] ?? '',
+                    'known'       => $knownCategories ?? [],
+                    'placeholder' => 'Web, Jeu, Scolaire',
+                    'hint'        => 'Type de projet, distinct des langages.',
+                ]); ?>
+            </div>
+
+            <div class="col-12">
+                <span class="form-label d-block">Images du projet</span>
+                <?php partial('_project_images'); ?>
             </div>
         </div>
-    </form>
-</div>
+
+        <div class="mt-4 d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-primary">Ajouter le projet</button>
+            <a href="<?= url('admin') ?>" class="btn btn-secondary">Annuler</a>
+        </div>
+    </div>
+</form>
+
 <script src="/assets/js/admin-project-images.js" defer></script>
 <script src="/assets/js/admin-tag-input.js" defer></script>
-</body>
-</html>
+
 <?php
 unset($_SESSION['form_data']);
 $content = ob_get_clean();

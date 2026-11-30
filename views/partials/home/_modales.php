@@ -1,131 +1,119 @@
-    <!-- Modale pour les technologies -->
-    <div id="techModal" class="tech-modal" style="z-index: 999999 !important;">
-        <div class="tech-modal-overlay" style="z-index: 999999 !important;"></div>
-        <div class="tech-modal-content" style="z-index: 1000000 !important;">
-            <button class="tech-modal-close" aria-label="Fermer">
-                <i class="fas fa-times"></i>
-            </button>
+    <!-- Modale technologies -->
+    <div id="techModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="techModalTitle">
+        <div class="tech-modal-overlay"></div>
+        <div class="tech-modal-content">
             <div class="tech-modal-header">
-                <div class="tech-modal-icon">
+                <div class="tech-modal-icon" aria-hidden="true">
                     <i class="tech-icon-display"></i>
                 </div>
-                <h2 class="tech-modal-title"></h2>
+                <h2 class="tech-modal-title" id="techModalTitle"></h2>
+                <button type="button" class="tech-modal-close" aria-label="Fermer">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
             <div class="tech-modal-body">
                 <p class="tech-modal-description"></p>
                 <div class="tech-modal-info">
                     <div class="tech-info-item">
-                        <i class="fas fa-layer-group"></i>
-                        <span class="tech-info-label">Type:</span>
+                        <span class="tech-info-label">Catégorie</span>
                         <span class="tech-info-value tech-type"></span>
                     </div>
                     <div class="tech-info-item">
-                        <i class="fas fa-chart-line"></i>
-                        <span class="tech-info-label">Niveau:</span>
+                        <span class="tech-info-label">Niveau</span>
                         <span class="tech-info-value tech-level"></span>
                     </div>
                 </div>
                 <div class="tech-modal-features">
-                    <h4><i class="fas fa-lightbulb me-2"></i>Utilisation:</h4>
+                    <h4>Cas d'usage</h4>
                     <ul class="tech-features-list"></ul>
                 </div>
                 <div class="tech-modal-actions">
-                    <a href="#" class="btn-modal btn-modal-docs" target="_blank" rel="noopener noreferrer">
-                        <i class="fas fa-book"></i>
-                        <span>Documentation</span>
+                    <button type="button" class="btn btn-secondary btn-modal-close">Fermer</button>
+                    <a href="#" class="btn btn-primary btn-modal-docs" target="_blank" rel="noopener noreferrer">
+                        Documentation
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                     </a>
-                    <button class="btn-modal btn-modal-close">
-                        <i class="fas fa-times"></i>
-                        <span>Fermer</span>
-                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Modale pour les passions -->
-    <div id="passionModal" class="tech-modal" style="z-index: 999999 !important;">
-        <div class="tech-modal-overlay" style="z-index: 999999 !important;"></div>
-        <div class="tech-modal-content" style="z-index: 1000000 !important;">
-            <button class="passion-modal-close tech-modal-close" aria-label="Fermer">
-                <i class="fas fa-times"></i>
-            </button>
+    <!-- Modale passions -->
+    <div id="passionModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="passionModalTitle">
+        <div class="tech-modal-overlay"></div>
+        <div class="tech-modal-content">
             <div class="tech-modal-header">
-                <div class="tech-modal-icon passion-modal-icon">
+                <div class="tech-modal-icon passion-modal-icon" aria-hidden="true">
                     <i class="passion-icon-display"></i>
                 </div>
-                <h2 class="tech-modal-title passion-modal-title"></h2>
+                <h2 class="tech-modal-title passion-modal-title" id="passionModalTitle"></h2>
+                <button type="button" class="passion-modal-close tech-modal-close" aria-label="Fermer">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
             <div class="tech-modal-body">
                 <p class="tech-modal-description passion-modal-description"></p>
                 <div class="tech-modal-features">
-                    <h4><i class="fas fa-heart me-2"></i>Ce que j'aime:</h4>
+                    <h4>Ce qui m'intéresse</h4>
                     <ul class="tech-features-list passion-likes-list"></ul>
                 </div>
-                <div class="tech-modal-features" style="margin-top: 1.5rem;">
-                    <h4><i class="fas fa-star me-2"></i>Pourquoi c'est important:</h4>
-                    <p class="passion-modal-why"></p>
+                <div class="tech-modal-features">
+                    <h4>Lien avec ma pratique</h4>
+                    <p class="passion-modal-why mb-0"></p>
                 </div>
                 <div class="tech-modal-actions">
-                    <button class="btn-modal btn-modal-close passion-btn-close">
-                        <i class="fas fa-times"></i>
-                        <span>Fermer</span>
-                    </button>
+                    <button type="button" class="btn btn-secondary btn-modal-close passion-btn-close">Fermer</button>
                 </div>
             </div>
         </div>
     </div>
 
-
-    <!-- Modale pour le BUT Informatique -->
-    <div id="butModal" class="tech-modal" style="z-index: 999999 !important;">
-        <div class="tech-modal-overlay" style="z-index: 999999 !important;"></div>
-        <div class="tech-modal-content" style="z-index: 1000000 !important;">
-            <button class="but-modal-close tech-modal-close" aria-label="Fermer">
-                <i class="fas fa-times"></i>
-            </button>
+    <!-- Modale BUT Informatique -->
+    <div id="butModal" class="tech-modal" role="dialog" aria-modal="true" aria-labelledby="butModalTitle">
+        <div class="tech-modal-overlay"></div>
+        <div class="tech-modal-content">
             <div class="tech-modal-header">
-                <div class="tech-modal-icon" style="background: var(--gradient-primary);">
-                    <i class="fas fa-graduation-cap"></i>
+                <div class="tech-modal-icon" aria-hidden="true">
+                    <i class="bi bi-mortarboard"></i>
                 </div>
-                <h2 class="tech-modal-title">BUT Informatique &mdash; Parcours A</h2>
+                <h2 class="tech-modal-title" id="butModalTitle">BUT Informatique — Parcours A</h2>
+                <button type="button" class="but-modal-close tech-modal-close" aria-label="Fermer">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
             <div class="tech-modal-body">
                 <p class="tech-modal-description">
-                    Le BUT Informatique est une formation en 3 ans d&eacute;clin&eacute;e en diff&eacute;rents parcours. J&rsquo;ai suivi le <strong>Parcours A &mdash; R&eacute;alisation de logiciels</strong>, centr&eacute; sur le d&eacute;veloppement d&rsquo;applications et la ma&icirc;trise du cycle de vie logiciel.
+                    Formation en 3 ans à l'IUT de Calais. J'ai suivi le <strong>Parcours A — Réalisation de logiciels</strong>, axé sur le développement d'applications et le cycle de vie logiciel.
                 </p>
                 <div class="tech-modal-features">
-                    <h4><i class="fas fa-check-circle me-2" style="color: var(--primary-color);"></i>C1 &mdash; R&eacute;aliser un d&eacute;veloppement d&rsquo;application</h4>
+                    <h4>C1 — Réaliser un développement d'application</h4>
                     <ul class="tech-features-list">
-                        <li><i class="fas fa-check-circle"></i> Concevoir et d&eacute;velopper des applications informatiques</li>
-                        <li><i class="fas fa-check-circle"></i> Appliquer des principes d&rsquo;architecture logicielle (MVC, API REST, etc.)</li>
-                        <li><i class="fas fa-check-circle"></i> Utiliser des outils et m&eacute;thodologies de d&eacute;veloppement modernes</li>
-                        <li><i class="fas fa-check-circle"></i> Garantir la qualit&eacute; du code (tests, revue, documentation)</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Concevoir et développer des applications informatiques</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Appliquer des architectures logicielles (MVC, API REST)</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Utiliser des outils et méthodes de développement en production</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Garantir la qualité du code (tests, revue, documentation)</li>
                     </ul>
                 </div>
-                <div class="tech-modal-features" style="margin-top: 1.5rem;">
-                    <h4><i class="fas fa-check-circle me-2" style="color: var(--primary-color);"></i>C2 &mdash; Optimiser des applications informatiques</h4>
+                <div class="tech-modal-features">
+                    <h4>C2 — Optimiser des applications informatiques</h4>
                     <ul class="tech-features-list">
-                        <li><i class="fas fa-check-circle"></i> Analyser et am&eacute;liorer les performances d&rsquo;une application</li>
-                        <li><i class="fas fa-check-circle"></i> Choisir les algorithmes et structures de donn&eacute;es adapt&eacute;s</li>
-                        <li><i class="fas fa-check-circle"></i> Optimiser les requ&ecirc;tes et les acc&egrave;s aux bases de donn&eacute;es</li>
-                        <li><i class="fas fa-check-circle"></i> R&eacute;duire la consommation de ressources (m&eacute;moire, CPU, r&eacute;seau)</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Analyser et améliorer les performances d'une application</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Choisir les algorithmes et structures de données adaptés</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Optimiser les requêtes et accès aux bases de données</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Maîtriser la consommation de ressources (mémoire, CPU, réseau)</li>
                     </ul>
                 </div>
-                <div class="tech-modal-features" style="margin-top: 1.5rem;">
-                    <h4><i class="fas fa-check-circle me-2" style="color: var(--primary-color);"></i>C6 &mdash; Collaborer au sein d&rsquo;une &eacute;quipe informatique</h4>
+                <div class="tech-modal-features">
+                    <h4>C6 — Collaborer au sein d'une équipe informatique</h4>
                     <ul class="tech-features-list">
-                        <li><i class="fas fa-check-circle"></i> Travailler en &eacute;quipe avec des m&eacute;thodologies agiles (Scrum, Kanban)</li>
-                        <li><i class="fas fa-check-circle"></i> Utiliser des outils de versioning et de gestion de projets (Git, GitHub)</li>
-                        <li><i class="fas fa-check-circle"></i> Communiquer efficacement sur les avanc&eacute;es et les probl&egrave;mes techniques</li>
-                        <li><i class="fas fa-check-circle"></i> Int&eacute;grer et respecter les conventions et bonnes pratiques d&rsquo;&eacute;quipe</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Travailler en équipe avec des méthodes agiles (Scrum, Kanban)</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Utiliser les outils de versioning et de revue (Git, GitHub)</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Communiquer clairement sur les avancées et blocages techniques</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i> Respecter les conventions et pratiques d'équipe</li>
                     </ul>
                 </div>
                 <div class="tech-modal-actions">
-                    <button class="btn-modal btn-modal-close but-btn-close">
-                        <i class="fas fa-times"></i>
-                        <span>Fermer</span>
-                    </button>
+                    <button type="button" class="btn btn-secondary btn-modal-close but-btn-close">Fermer</button>
                 </div>
             </div>
         </div>
